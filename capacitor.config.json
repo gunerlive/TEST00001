@@ -1,0 +1,6 @@
+{
+  "appId": "com.kruguner.engicalc",
+  "appName": "EngiCalc Pro",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
