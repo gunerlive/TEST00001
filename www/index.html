@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EngiCalc Pro - เครื่องคำนวณทางวิศวกรรม</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0e7ff 100%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 8px 32px rgba(30, 58, 138, 0.08);
+    }
+    .tab-active {
+      background: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+  </style>
+</head>
+<body class="p-4 pb-10 text-slate-800">
+
+  <!-- Header -->
+  <div class="max-w-md mx-auto mb-4 text-center">
+    <h1 class="text-2xl font-bold text-blue-900">EngiCalc Pro</h1>
+    <p class="text-xs text-slate-500">เครื่องคำนวณทางวิศวกรรมไฟฟ้าและอิเล็กทรอนิกส์</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="max-w-md mx-auto grid grid-cols-3 gap-2 mb-4 glass p-1.5 rounded-2xl">
+    <button onclick="switchTab('ohm')" id="tab-ohm" class="tab-active py-2 rounded-xl text-xs font-semibold transition">กฎของโอห์ม</button>
+    <button onclick="switchTab('resistor')" id="tab-resistor" class="py-2 rounded-xl text-xs font-semibold text-slate-600 transition">แถบสีตัวต้านทาน</button>
+    <button onclick="switchTab('rlc')" id="tab-rlc" class="py-2 rounded-xl text-xs font-semibold text-slate-600 transition">วงจร RLC</button>
+  </div>
+
+  <!-- Tab 1: Ohm's Law -->
+  <div id="panel-ohm" class="max-w-md mx-auto glass rounded-3xl p-5 space-y-4">
+    <h2 class="text-base font-bold text-blue-800">คำนวณ V, I, R, P (กรอก 2 ค่า)</h2>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="text-xs font-semibold text-slate-600">แรงดัน V (Volt)</label>
+        <input id="ohm-v" type="number" step="any" placeholder="เช่น 12" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">กระแส I (Amp)</label>
+        <input id="ohm-i" type="number" step="any" placeholder="เช่น 2" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">ความต้านทาน R (Ω)</label>
+        <input id="ohm-r" type="number" step="any" placeholder="เช่น 6" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">กำลังไฟฟ้า P (Watt)</label>
+        <input id="ohm-p" type="number" step="any" placeholder="เช่น 24" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="calcOhm()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-sm font-semibold shadow-md transition">คำนวณ</button>
+      <button onclick="clearOhm()" class="px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 rounded-xl text-sm font-semibold transition">ล้างค่า</button>
+    </div>
+    <div id="ohm-msg" class="text-xs text-center text-rose-600 hidden"></div>
+  </div>
+
+  <!-- Tab 2: Resistor Color Code -->
+  <div id="panel-resistor" class="max-w-md mx-auto glass rounded-3xl p-5 space-y-4 hidden">
+    <h2 class="text-base font-bold text-blue-800">คำนวณแถบสีตัวต้านทาน (4 แถบ)</h2>
+    <!-- Visual Resistor -->
+    <div class="flex items-center justify-center py-4">
+      <div class="w-10 h-1.5 bg-slate-400"></div>
+      <div class="w-48 h-14 bg-amber-100 border-2 border-amber-300 rounded-xl flex items-center justify-evenly px-3 shadow-inner">
+        <div id="band1-color" class="w-4 h-full bg-amber-900"></div>
+        <div id="band2-color" class="w-4 h-full bg-black"></div>
+        <div id="band3-color" class="w-4 h-full bg-red-600"></div>
+        <div class="w-3"></div>
+        <div id="band4-color" class="w-4 h-full bg-yellow-500"></div>
+      </div>
+      <div class="w-10 h-1.5 bg-slate-400"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3 text-xs">
+      <div>
+        <label class="font-semibold text-slate-600">แถบที่ 1</label>
+        <select id="r-b1" onchange="calcResistor()" class="w-full mt-1 p-2 rounded-xl border border-slate-200 bg-white">
+          <option value="0" data-hex="#000000">ดำ (0)</option>
+          <option value="1" data-hex="#78350f" selected>น้ำตาล (1)</option>
+          <option value="2" data-hex="#dc2626">แดง (2)</option>
+          <option value="3" data-hex="#ea580c">ส้ม (3)</option>
+          <option value="4" data-hex="#eab308">เหลือง (4)</option>
+          <option value="5" data-hex="#16a34a">เขียว (5)</option>
+          <option value="6" data-hex="#2563eb">น้ำเงิน (6)</option>
+          <option value="7" data-hex="#7c3aed">ม่วง (7)</option>
+          <option value="8" data-hex="#64748b">เทา (8)</option>
+          <option value="9" data-hex="#ffffff">ขาว (9)</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">แถบที่ 2</label>
+        <select id="r-b2" onchange="calcResistor()" class="w-full mt-1 p-2 rounded-xl border border-slate-200 bg-white">
+          <option value="0" data-hex="#000000" selected>ดำ (0)</option>
+          <option value="1" data-hex="#78350f">น้ำตาล (1)</option>
+          <option value="2" data-hex="#dc2626">แดง (2)</option>
+          <option value="3" data-hex="#ea580c">ส้ม (3)</option>
+          <option value="4" data-hex="#eab308">เหลือง (4)</option>
+          <option value="5" data-hex="#16a34a">เขียว (5)</option>
+          <option value="6" data-hex="#2563eb">น้ำเงิน (6)</option>
+          <option value="7" data-hex="#7c3aed">ม่วง (7)</option>
+          <option value="8" data-hex="#64748b">เทา (8)</option>
+          <option value="9" data-hex="#ffffff">ขาว (9)</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">แถบที่ 3 (ตัวคูณ)</label>
+        <select id="r-b3" onchange="calcResistor()" class="w-full mt-1 p-2 rounded-xl border border-slate-200 bg-white">
+          <option value="1" data-hex="#000000">ดำ (×1)</option>
+          <option value="10" data-hex="#78350f">น้ำตาล (×10)</option>
+          <option value="100" data-hex="#dc2626" selected>แดง (×100)</option>
+          <option value="1000" data-hex="#ea580c">ส้ม (×1k)</option>
+          <option value="10000" data-hex="#eab308">เหลือง (×10k)</option>
+          <option value="100000" data-hex="#16a34a">เขียว (×100k)</option>
+          <option value="1000000" data-hex="#2563eb">น้ำเงิน (×1M)</option>
+          <option value="0.1" data-hex="#ca8a04">ทอง (×0.1)</option>
+          <option value="0.01" data-hex="#94a3b8">เงิน (×0.01)</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">แถบที่ 4 (ค่าคลาดเคลื่อน)</label>
+        <select id="r-b4" onchange="calcResistor()" class="w-full mt-1 p-2 rounded-xl border border-slate-200 bg-white">
+          <option value="±1%" data-hex="#78350f">น้ำตาล (±1%)</option>
+          <option value="±2%" data-hex="#dc2626">แดง (±2%)</option>
+          <option value="±5%" data-hex="#ca8a04" selected>ทอง (±5%)</option>
+          <option value="±10%" data-hex="#94a3b8">เงิน (±10%)</option>
+        </select>
+      </div>
+    </div>
+    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
+      <div class="text-xs text-slate-500">ค่าความต้านทาน</div>
+      <div id="r-result" class="text-2xl font-bold text-blue-900 mt-1">1 kΩ ±5%</div>
+    </div>
+  </div>
+
+  <!-- Tab 3: RLC Resonance -->
+  <div id="panel-rlc" class="max-w-md mx-auto glass rounded-3xl p-5 space-y-4 hidden">
+    <h2 class="text-base font-bold text-blue-800">ความถี่เรโซแนนซ์ (RLC Resonance)</h2>
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-slate-600">ค่าความเหนี่ยวนำ L (mH)</label>
+        <input id="rlc-l" type="number" step="any" value="10" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">ค่าความจุ C (µF)</label>
+        <input id="rlc-c" type="number" step="any" value="100" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+    <button onclick="calcRLC()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-sm font-semibold shadow-md transition">คำนวณความถี่เรโซแนนซ์</button>
+    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center space-y-1">
+      <div class="text-xs text-slate-500">ความถี่เรโซแนนซ์ (f₀)</div>
+      <div id="rlc-f0" class="text-2xl font-bold text-blue-900">159.15 Hz</div>
+      <div id="rlc-react" class="text-xs text-slate-600">XL = XC = 10.00 Ω</div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      ['ohm', 'resistor', 'rlc'].forEach(t => {
+        document.getElementById('panel-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('tab-active');
+        document.getElementById('tab-' + t).classList.add('text-slate-600');
+      });
+      document.getElementById('panel-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('tab-active');
+      document.getElementById('tab-' + tab).classList.remove('text-slate-600');
+    }
+
+    function calcOhm() {
+      const vEl = document.getElementById('ohm-v');
+      const iEl = document.getElementById('ohm-i');
+      const rEl = document.getElementById('ohm-r');
+      const pEl = document.getElementById('ohm-p');
+      const msg = document.getElementById('ohm-msg');
+
+      let v = parseFloat(vEl.value);
+      let i = parseFloat(iEl.value);
+      let r = parseFloat(rEl.value);
+      let p = parseFloat(pEl.value);
+
+      const filled = [!isNaN(v), !isNaN(i), !isNaN(r), !isNaN(p)].filter(Boolean).length;
+      if (filled < 2) {
+        msg.textContent = 'กรุณากรอกอย่างน้อย 2 ค่าเพื่อคำนวณ';
+        msg.classList.remove('hidden');
+        return;
+      }
+      msg.classList.add('hidden');
+
+      if (!isNaN(v) && !isNaN(i)) { r = v / i; p = v * i; }
+      else if (!isNaN(v) && !isNaN(r)) { i = v / r; p = (v * v) / r; }
+      else if (!isNaN(v) && !isNaN(p)) { i = p / v; r = (v * v) / p; }
+      else if (!isNaN(i) && !isNaN(r)) { v = i * r; p = i * i * r; }
+      else if (!isNaN(i) && !isNaN(p)) { v = p / i; r = p / (i * i); }
+      else if (!isNaN(r) && !isNaN(p)) { v = Math.sqrt(p * r); i = Math.sqrt(p / r); }
+
+      vEl.value = isFinite(v) ? Number(v.toFixed(4)) : '';
+      iEl.value = isFinite(i) ? Number(i.toFixed(4)) : '';
+      rEl.value = isFinite(r) ? Number(r.toFixed(4)) : '';
+      pEl.value = isFinite(p) ? Number(p.toFixed(4)) : '';
+    }
+
+    function clearOhm() {
+      ['ohm-v', 'ohm-i', 'ohm-r', 'ohm-p'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ohm-msg').classList.add('hidden');
+    }
+
+    function calcResistor() {
+      const b1 = document.getElementById('r-b1');
+      const b2 = document.getElementById('r-b2');
+      const b3 = document.getElementById('r-b3');
+      const b4 = document.getElementById('r-b4');
+
+      document.getElementById('band1-color').style.backgroundColor = b1.selectedOptions[0].dataset.hex;
+      document.getElementById('band2-color').style.backgroundColor = b2.selectedOptions[0].dataset.hex;
+      document.getElementById('band3-color').style.backgroundColor = b3.selectedOptions[0].dataset.hex;
+      document.getElementById('band4-color').style.backgroundColor = b4.selectedOptions[0].dataset.hex;
+
+      const val = (parseInt(b1.value) * 10 + parseInt(b2.value)) * parseFloat(b3.value);
+      let display = '';
+      if (val >= 1e6) display = (val / 1e6).toFixed(2).replace(/\.00$/, '') + ' MΩ';
+      else if (val >= 1e3) display = (val / 1e3).toFixed(2).replace(/\.00$/, '') + ' kΩ';
+      else display = val.toFixed(2).replace(/\.00$/, '') + ' Ω';
+
+      document.getElementById('r-result').textContent = `${display} ${b4.value}`;
+    }
+
+    function calcRLC() {
+      const l_mH = parseFloat(document.getElementById('rlc-l').value);
+      const c_uF = parseFloat(document.getElementById('rlc-c').value);
+      if (isNaN(l_mH) || isNaN(c_uF) || l_mH <= 0 || c_uF <= 0) return;
+
+      const L = l_mH * 1e-3;
+      const C = c_uF * 1e-6;
+      const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+      const XL = 2 * Math.PI * f0 * L;
+
+      document.getElementById('rlc-f0').textContent = f0 >= 1000
+        ? `${(f0 / 1000).toFixed(2)} kHz`
+        : `${f0.toFixed(2)} Hz`;
+      document.getElementById('rlc-react').textContent = `XL = XC = ${XL.toFixed(2)} Ω`;
+    }
+
+    calcResistor();
+    calcRLC();
+  </script>
+</body>
+</html>
